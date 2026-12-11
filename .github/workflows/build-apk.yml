@@ -1,5 +1,5 @@
 
-name: Build DLS Network Analyzer APK
+name: Build DLS Gaming Toolkit v3.3 APK
 
 on:
   workflow_dispatch:
@@ -26,26 +26,42 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
+      - name: Extract v3.3 project
         run: |
-          mkdir project
-          unzip -q DLSNetworkAnalyzer-Android-Project-fixed.zip -d project
+          ZIP_FILE="DLS_Gaming_Toolkit_Premium_v3_3_Premium_Network_Edition_Source.zip"
 
-      - name: Find and build project
-        run: |
-          PROJECT_DIR=$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs dirname)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Gradle settings file not found"
-            find project -maxdepth 4 -type f
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: v3.3 ZIP file not found!"
+            ls -lah
             exit 1
           fi
 
-          echo "Project directory: $PROJECT_DIR"
+          mkdir -p project
+          unzip -q "$ZIP_FILE" -d project
+
+      - name: Find Android project
+        run: |
+          PROJECT_DIR=$(find project -type f \( \
+            -name settings.gradle -o \
+            -name settings.gradle.kts \
+          \) -print -quit | xargs -r dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle settings file not found!"
+            find project -maxdepth 5 -type f
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project found: $PROJECT_DIR"
+
+      - name: Build APK
+        run: |
           gradle -p "$PROJECT_DIR" --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: DLS-Network-Analyzer-APK
+          name: DLS-Gaming-Toolkit-v3.3-APK
           path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
