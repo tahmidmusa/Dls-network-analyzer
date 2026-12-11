@@ -1,4 +1,3 @@
-
 name: Build DLS Network Analyzer APK
 
 on:
@@ -21,9 +20,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Extract Android project
         run: |
           mkdir project
@@ -45,4 +41,3 @@ jobs:
         with:
           name: DLS-Network-Analyzer-APK
           path: project/**/build/outputs/apk/debug/*.apk
-
