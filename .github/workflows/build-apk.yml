@@ -1,3 +1,4 @@
+
 name: Build DLS Network Analyzer APK
 
 on:
@@ -20,24 +21,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Android project
-        run: |
-          mkdir project
-          unzip -q DLSNetworkAnalyzer-Android-Project-fixed.zip -d project
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          WRAPPER=$(find project -name gradlew -type f | head -n 1)
-          if [ -z "$WRAPPER" ]; then
-            echo "Gradle wrapper not found"
-            exit 1
-          fi
-          chmod +x "$WRAPPER"
-          cd "$(dirname "$WRAPPER")"
-          ./gradlew --no-daemon :app:assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DLS-Network-Analyzer-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
